@@ -1,0 +1,41 @@
+!pip install ultralytics
+!pip install roboflow
+from google.colab import drive
+drive.mount('/content/drive')
+import roboflow
+from roboflow import Roboflow
+
+roboflow.login()
+
+rf = Roboflow()
+
+project = rf.workspace("object-detect-dmjpt").project("ocean_waste")
+dataset = project.version(1).download("yolov8")
+import roboflow
+from roboflow import Roboflow
+
+roboflow.login()
+
+rf = Roboflow()
+
+project = rf.workspace("object-detect-dmjpt").project("ocean_waste")
+dataset = project.version(1).download("yolov8")
+!yolo task=detect \
+mode=train \
+model=yolov8s.pt \
+data={dataset.location}/data.yaml \
+epochs=60 \
+imgsz=640
+!yolo task=detect \
+mode=predict \
+model=/content/drive/MyDrive/Models/Denoised_Dataset_60_Epochs.pt \
+conf=0.25 \
+source={dataset.location}/test/images
+!yolo predict model=/content/drive/MyDrive/Models/Denoised_Dataset_60_Epochs.pt source='/content/demo.jpg'
+from google.colab.patches import cv2_imshow
+# Load the model to inference on test images
+from ultralytics import YOLO
+model = YOLO('/content/drive/MyDrive/Models/Denoised_Dataset_60_Epochs.pt')  
+results = model('/content/demo.jpg')  # predict on an image
+res_plotted = results[0].plot()
+cv2_imshow(res_plotted)
